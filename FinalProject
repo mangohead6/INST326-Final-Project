@@ -1,3 +1,18 @@
+# Introduction Print Statements
+game_title = f"""
+  ___   __  __ _                 _       _     
+ / _ \ / _|/ _(_) ___ ___       | | ___ | |__  
+| | | | |_| |_| |/ __/ _ \   _  | |/ _ \| '_ \ 
+| |_| |  _|  _| | (_|  __/  | |_| | (_) | |_) |
+ \___/|_| |_| |_|\___\___|   \___/ \___/|_.__/ 
+"""
+game_description = f"AUTOMATED MESSAGE:\nWelcome to your first day at your new office job Employee 4053.\nPlease sign your name on our contract Employee 4053."
+print(game_title)
+print(game_description)
+player_name = input("ENTER YOUR NAME:")
+game_explanation = f"Welcome to your new office job {player_name}! You are going to be tasked with navigating the office and getting straight to work! \nGood luck {player_name}!"
+print(game_explanation)
+
 # Jose's function
 def available_choices(choices, points, history):
     if points < 0:
@@ -89,22 +104,6 @@ choices = {
     "Wake the beast": (["Go in cave"], 0),
 }
 
-# Testing Josh's Function 
-# 1st Paragraph: Right Choices 
-# 2nd Paragraph: Wrong Choices 
-correct_path = ["Go in cave", "Talk to the old man", "Open door"]
-
-print(correct_choice("Go in cave", [], correct_path))                                   
-print(correct_choice("Talk to the old man", ["Go in cave"], correct_path))             
-print(correct_choice("Open door", ["Go in cave", "Talk to the old man"], correct_path))  
-
-print(correct_choice("Run away", [], correct_path))                                    
-print(correct_choice("Open door", ["Go in cave"], correct_path))                        
-print(correct_choice("Open door", ["Run away", "Go in cave"], correct_path))            
-
-print(correct_choice("Go in cave", ["Go in cave", "Talk to the old man", "Open door"], correct_path)) 
-
-
 # Created a new choices_results dict which points choices to a list containing tuples of 'type' and 'adders'
 # The two 'types' are add or sutract points 'type' or the minigame 'type' that will run a minigame based off of the choice
 # Added this to add complexity and easily transition the apply_choice function into the minigames function
@@ -116,8 +115,4 @@ choices_results = {
     "Wake the beast": [("minigame", "beast"), ("points", 50)],
 }
 points = 15
-history = ["Go in cave"]
-
-print(available_choices(choices, points, history))
-print(apply_choice("Talk to the old man", choices, choices_results, points, history)) 
-print(apply_choice("Run away", choices, choices_results, points, history))               
+history = ["Go in cave"]          
