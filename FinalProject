@@ -1,23 +1,7 @@
-# Introduction Print Statements
 import random
 
-
-game_title = f"""
-  ___   __  __ _                 _       _     
- / _ \ / _|/ _(_) ___ ___       | | ___ | |__  
-| | | | |_| |_| |/ __/ _ \   _  | |/ _ \| '_ \ 
-| |_| |  _|  _| | (_|  __/  | |_| | (_) | |_) |
- \___/|_| |_| |_|\___\___|   \___/ \___/|_.__/ 
-"""
-game_description = f"AUTOMATED MESSAGE:\nWelcome to your first day at your new office job Employee 4053.\nPlease sign your name on our contract Employee 4053."
-print(game_title)
-print(game_description)
-player_name = input("ENTER YOUR NAME:")
-game_explanation = f"Welcome to your new office job {player_name}! You are going to be tasked with getting straight to work! \nGood luck {player_name}!"
-print(game_explanation)
-
-# Jose's function
-def available_choices(choices, points, history):
+# Display available choices logic - Jose
+def available_choices(choices, points, history = []):
     if points < 0:
         raise ValueError("Points cannot be negative")
 
@@ -38,7 +22,7 @@ def available_choices(choices, points, history):
 
     return available
 
-# Jacob's function
+# Apply player choice logic - Jacob
 def apply_choice(choice, choices, choices_results, points, history):
     """Apply a choice's effects and updates points and history.
 
@@ -75,7 +59,7 @@ def apply_choice(choice, choices, choices_results, points, history):
             
     return(new_history,new_points)
 
-# Josh's Function 
+# Correct choice logic function - Josh
 def correct_choice(choice, history, correct_choice): 
     if not correct_choice: 
         raise ValueError("correct_path cannot be empty")
@@ -89,16 +73,7 @@ def correct_choice(choice, history, correct_choice):
 
     return choice == correct_choice[len(history)] 
 
-
-# Filler function for now
-#def run_minigame(minigame):
-#       if minigame == "dice":
-#        return 5
-#    if minigame == "beast":
-#        return 5
-#    return 3
-
-# Chandler's Function
+# Minigame logic function - Chandler
 def run_minigame(minigame, lives=3, max_number=5):
     """
     Runs a mingame where the player guess a number from 1 to 5. If the user 
@@ -141,24 +116,70 @@ def run_minigame(minigame, lives=3, max_number=5):
     print(f"\nYou died after surviving {rounds_survived} rounds.")
     return rounds_survived
 
-# Test Values
+# Choice values
 choices = {
-    "Go in cave": ([], 5),
-    "Talk to the old man": (["Go in cave"], 10),
-    "Open door": (["Find key"], 5),
-    "Run away": ([], 0),
-    "Wake the beast": (["Go in cave"], 0),
+    "Enter the office": ([], 0),
+    
+    "Go into the break room": (["Enter the office"], 0),
+    "Walk into the cubicle room": (["Enter the office"], 5),
+    
+    "Crawl into the hole": (["Go into the break room"], 0),
+    "Pick up key": (["Walk into the cubicle room"], 0),
+}
+# Choice result values
+choices_results = {
+    "Enter the office": [("points", 5)],
+    
+    "Go into the break room": [("points", 5)],
+    "Walk into the cubicle room": [("points", 5)],
+    
+    "Pick up key": [("points", 5)],
+    "Crawl into the hole": [("minigame", "beast"), ("points", 50)],
 }
 
-# Created a new choices_results dict which points choices to a list containing tuples of 'type' and 'adders'
-# The two 'types' are add or sutract points 'type' or the minigame 'type' that will run a minigame based off of the choice
-# Added this to add complexity and easily transition the apply_choice function into the minigames function
-choices_results = {
-    "Go in cave": [("points", 5)],
-    "Talk to the old man": [("minigame", "dice"), ("points", 10)],
-    "Open door": [("points", 5)],
-    "Run away": [("points", -3)],
-    "Wake the beast": [("minigame", "beast"), ("points", 50)],
-}
-points = 15
-history = ["Go in cave"]          
+# Game loop logic main method - Jacob
+def __main__():
+    game_title = f"""
+      ___   __  __ _                 _       _     
+     / _ \ / _|/ _(_) ___ ___       | | ___ | |__  
+    | | | | |_| |_| |/ __/ _ \   _  | |/ _ \| '_ \ 
+    | |_| |  _|  _| | (_|  __/  | |_| | (_) | |_) |
+     \___/|_| |_| |_|\___\___|   \___/ \___/|_.__/ 
+    """
+    game_description = f"VOICE OVER THE INTERCOM:\n\nWelcome to your first day at your new office job Employee 4053.\nPlease sign your name on our contract Employee 4053."
+    print(game_title)
+    print(game_description)
+    player_name = input("\nENTER YOUR NAME: ")
+    game_explanation = f"\nVOICE OVER THE INTERCOM:\n\nWelcome to your new office job {player_name}! You are going to be tasked with getting straight to work! \nGood luck {player_name}!"
+    print(game_explanation)
+    
+    current_points = 0
+    current_history = []
+    
+    while True:
+        
+        valid_choices = available_choices(choices, current_points, current_history)
+        
+        if not valid_choices:
+            print("\nNo more choices available! Game Over.")
+            break
+        
+        print(f"\nVOICE OVER THE INTERCOM:\n\nHmm.. what are you going to do {player_name}?\n\nCHOICES:")
+        for choice_name, (req_history, min_pts) in valid_choices.items():
+            print(choice_name)
+            
+        player_choice = input("\n")
+        
+        try:
+            current_history, current_points = apply_choice(
+                player_choice, choices, choices_results, current_points, current_history
+            )
+            print(f"You chose: {player_choice}")
+        except ValueError as e:
+            print(f"\nInvalid choice ({e}). Please type the exact choice name.")
+
+        
+
+__main__()
+    
+         
