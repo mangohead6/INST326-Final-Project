@@ -1,4 +1,7 @@
 # Introduction Print Statements
+import random
+
+
 game_title = f"""
   ___   __  __ _                 _       _     
  / _ \ / _|/ _(_) ___ ___       | | ___ | |__  
@@ -10,7 +13,7 @@ game_description = f"AUTOMATED MESSAGE:\nWelcome to your first day at your new o
 print(game_title)
 print(game_description)
 player_name = input("ENTER YOUR NAME:")
-game_explanation = f"Welcome to your new office job {player_name}! You are going to be tasked with navigating the office and getting straight to work! \nGood luck {player_name}!"
+game_explanation = f"Welcome to your new office job {player_name}! You are going to be tasked with getting straight to work! \nGood luck {player_name}!"
 print(game_explanation)
 
 # Jose's function
@@ -96,7 +99,8 @@ def correct_choice(choice, history, correct_choice):
 #    return 3
 
 # Chandler's Function
-"""
+def run_minigame(minigame, lives=3, max_number=5):
+    """
     Runs a mingame where the player guess a number from 1 to 5. If the user 
     inputs the wrong number the lose a life. Then get to guess again as the 
     number will chance every round. If they lose all their lives the minigame
@@ -136,9 +140,6 @@ def correct_choice(choice, history, correct_choice):
 
     print(f"\nYou died after surviving {rounds_survived} rounds.")
     return rounds_survived
-
-if __name__ == "__main__":
-    run_minigame(3)
 
 # Test Values
 choices = {
