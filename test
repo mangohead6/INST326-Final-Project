@@ -679,7 +679,7 @@ def play(df):
 
         print("\n" + first["story"])
         print("\nWHAT WILL YOU DO?")
-        print("-" * 55)
+        print("~" * 55)
 
         keys = list(options)
 
