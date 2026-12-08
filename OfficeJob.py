@@ -1,0 +1,262 @@
+import random
+
+# Display available choices logic - Jose
+# CHANGED: choices you've already made no longer show up, and a choice can
+# optionally be blocked by past choices (3rd tuple item) to make branches.
+def available_choices(choices, points, history=None):
+    if history is None:
+        history = []
+    if points < 0:
+        raise ValueError("Points cannot be negative")
+
+    available = {}
+
+    for choice in choices:
+        # Each choice is (required_history, min_points) or
+        # (required_history, min_points, blocked_by)
+        required_history, min_points = choices[choice][:2]
+        blocked_by = choices[choice][2] if len(choices[choice]) > 2 else []
+
+        if choice in history:
+            continue  # already picked, so it goes away
+
+        if points >= min_points:
+            allowed = True
+
+            for past_choice in required_history:
+                if past_choice not in history:
+                    allowed = False
+
+            for past_choice in blocked_by:
+                if past_choice in history:
+                    allowed = False
+
+            if allowed:
+                available[choice] = choices[choice]
+
+    return available
+
+# Apply player choice logic - Jacob
+def apply_choice(choice, choices, choices_results, points, history):
+    """Apply a choice's effects and updates points and history.
+
+    Args:
+        choice (str): the choice the player picked
+        choices (dict): choice name points to (required history list, min points)
+        choices_results (dict): choice name points to list of (effect type, adder)
+        points (int): player's current points
+        history (list): past choices
+
+    Returns:
+        tuple: (new_history, new_points), or ([], 0) if the player dies (total reset)
+
+    Raises:
+        ValueError: if points are negative or the choice is not available or DNE
+    """
+    if points < 0:
+        raise ValueError("Points cannot be negative")
+
+    if choice not in choices or choice not in available_choices(choices, points, history):
+        raise ValueError("This is not a valid choice")
+
+    new_history = history.copy()
+    new_history.append(choice)
+    new_points = points
+
+    for type, adder in choices_results[choice]:
+        if type == "points":
+            new_points += adder
+        elif type == "minigame":
+            new_points += run_minigame(adder)
+        if new_points <= 0:
+            return [], 0
+
+    return (new_history, new_points)
+
+# Correct choice logic function - Josh
+def correct_choice(choice, history, correct_choice):
+    if not correct_choice:
+        raise ValueError("correct_path cannot be empty")
+
+    if len(history) >= len(correct_choice):
+        return False
+
+    for i in range(len(history)):
+        if history[i] != correct_choice[i]:
+            return False
+
+    return choice == correct_choice[len(history)]
+
+# Minigame logic function - Chandler
+def run_minigame(minigame, lives=3, max_number=5):
+    """
+    Runs a mingame where the player guess a number from 1 to 5. If the user
+    inputs the wrong number the lose a life. Then get to guess again as the
+    number will chance every round. If they lose all their lives the minigame
+    ends.
+
+
+    Args:
+        lives (int): number of lives the user has to play the minigame
+        max_number(int): number ceiling or the random number
+
+    Returns:
+        Number of rounds the user guessed the right nubmer in the var
+        rounds_survived
+
+    Raises:
+        ValueError: if lives is less than 0
+    """
+    if lives <= 0:
+        raise ValueError("lives must be positive")
+
+    rounds_survived = 0
+
+    while lives > 0:
+        secret = random.randint(1, max_number)
+        print(f"\nRound {rounds_survived + 1} | Lives: {lives}")
+        guess_text = input(f"Guess a number from 1 to {max_number}: ")
+
+        if not guess_text.isdigit():
+            print("That's not a number. You lose a life!")
+            lives -= 1
+        elif int(guess_text) == secret:
+            print("Correct! You survive this round.")
+            rounds_survived += 1
+        else:
+            print(f"Wrong! It was {secret}. You lose a life.")
+            lives -= 1
+
+    print(f"\nYou died after surviving {rounds_survived} rounds.")
+    return rounds_survived
+
+# ---------------------------------------------------------------------------
+# STORY DATA
+# choices:  name -> (required_history, min_points)  or  (..., blocked_by)
+# results:  name -> list of (effect type, amount)
+# endings:  name -> text shown when that choice ends the game
+#
+# Story map:
+#   Enter the office
+#   |- Break room -> Drink the coffee / Press the red button (death!)
+#   |              -> Crawl into the hole -> Follow the tunnel
+#   |                    -> Take the treasure (ending) / Free the beast (ending)
+#   |- Cubicle room -> Chat with coworker
+#                   -> Walk out the back door (ending, only if you haven't taken the key)
+#                   -> Pick up key -> Open manager's office
+#                         -> Accept the promotion (ending) / Quit on the spot (ending)
+# ---------------------------------------------------------------------------
+choices = {
+    "Enter the office": ([], 0),
+
+    # Level 2
+    "Go into the break room": (["Enter the office"], 0),
+    "Walk into the cubicle room": (["Enter the office"], 5),
+
+    # Break room branch
+    "Drink the mystery coffee": (["Go into the break room"], 0),
+    "Press the big red button": (["Go into the break room"], 0),
+    "Crawl into the hole": (["Go into the break room"], 0),
+    "Follow the tunnel to the basement": (["Crawl into the hole"], 0),
+    "Take the beast's treasure": (["Follow the tunnel to the basement"], 50),
+    "Free the beast": (["Follow the tunnel to the basement"], 0),
+
+    # Cubicle branch
+    "Chat with the friendly coworker": (["Walk into the cubicle room"], 0),
+    "Walk out the back door": (["Walk into the cubicle room"], 0, ["Pick up key"]),
+    "Pick up key": (["Walk into the cubicle room"], 0),
+    "Open the manager's office": (["Pick up key"], 15),
+    "Accept the promotion": (["Open the manager's office"], 0),
+    "Quit on the spot": (["Open the manager's office"], 0),
+}
+
+choices_results = {
+    "Enter the office": [("points", 5)],
+
+    "Go into the break room": [("points", 5)],
+    "Walk into the cubicle room": [("points", 5)],
+
+    "Drink the mystery coffee": [("points", 10)],
+    "Press the big red button": [("points", -1000)],  # instant death
+    "Crawl into the hole": [("minigame", "beast"), ("points", 50)],
+    "Follow the tunnel to the basement": [("points", 10)],
+    "Take the beast's treasure": [("points", 100)],
+    "Free the beast": [("points", 75)],
+
+    "Chat with the friendly coworker": [("points", 5)],
+    "Walk out the back door": [("points", 5)],
+    "Pick up key": [("points", 5)],
+    "Open the manager's office": [("points", 10)],
+    "Accept the promotion": [("points", 50)],
+    "Quit on the spot": [("points", 25)],
+}
+
+endings = {
+    "Take the beast's treasure": "ENDING: You grab the treasure and vanish. Who needs a 9-to-5 anyway? (Rich Ending)",
+    "Free the beast": "ENDING: The beast becomes your coworker... and somehow gets promoted before you. (Weird Ending)",
+    "Walk out the back door": "ENDING: You walk out on day one. Your mom is disappointed. (Coward Ending)",
+    "Accept the promotion": "ENDING: Promoted on day one! You are now Employee 4053, Regional Manager. (Corporate Ending)",
+    "Quit on the spot": "ENDING: You quit and walk out with your head held high. Freedom! (Rebel Ending)",
+}
+
+# Game loop logic main method - Jacob
+# CHANGED: the game now ends on death, on an ending choice, or when nothing is left.
+def __main__():
+    game_title = r"""
+      ___   __  __ _                 _       _     
+     / _ \ / _|/ _(_) ___ ___       | | ___ | |__  
+    | | | | |_| |_| |/ __/ _ \   _  | |/ _ \| '_ \ 
+    | |_| |  _|  _| | (_|  __/  | |_| | (_) | |_) |
+     \___/|_| |_| |_|\___\___|   \___/ \___/|_.__/ 
+    """
+    game_description = "VOICE OVER THE INTERCOM:\n\nWelcome to your first day at your new office job Employee 4053.\nPlease sign your name on our contract Employee 4053."
+    print(game_title)
+    print(game_description)
+    player_name = input("\nENTER YOUR NAME: ")
+    game_explanation = f"\nVOICE OVER THE INTERCOM:\n\nWelcome to your new office job {player_name}! You are going to be tasked with getting straight to work! \nGood luck {player_name}!"
+    print(game_explanation)
+
+    current_points = 0
+    current_history = []
+
+    while True:
+
+        valid_choices = available_choices(choices, current_points, current_history)
+
+        if not valid_choices:
+            print(f"\nNo more choices available! Game Over. Final points: {current_points}")
+            break
+
+        print(f"\nVOICE OVER THE INTERCOM:\n\nHmm.. what are you going to do {player_name}?\n\nCHOICES:")
+        for choice_name in valid_choices:
+            print(f" - {choice_name}")
+
+        typed = input("\n").strip().lower()
+        # Let the player type the choice in any capitalization
+        player_choice = next((name for name in valid_choices if name.lower() == typed), typed)
+
+        try:
+            new_history, new_points = apply_choice(
+                player_choice, choices, choices_results, current_points, current_history
+            )
+        except ValueError as e:
+            print(f"\nInvalid choice ({e}). Please type the exact choice name.")
+            continue
+
+        # apply_choice returns ([], 0) when the player dies
+        if not new_history:
+            print(f"\nYou chose: {player_choice}")
+            print("\nYOU DIED. Employee 4053 has been... let go. GAME OVER.")
+            break
+
+        current_history, current_points = new_history, new_points
+        print(f"\nYou chose: {player_choice}")
+        print(f"Points: {current_points}")
+
+        if player_choice in endings:
+            print(f"\n{endings[player_choice]}")
+            print(f"Final points: {current_points}")
+            break
+
+if __name__ == "__main__":
+    __main__()
