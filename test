@@ -174,66 +174,143 @@ def validate_story(df):
     return True
 
 
-# ==================================================
-# JACOB FRANCIS - CSV AND CHOICE PROCESSING
-# ==================================================
+# Jacob Francis Section 1 Beginning - CSV Reading and apply player choice
 
-def split_values(value):
-    """Separate CSV values.
+def split_values(value): 
+    """Split a ";" seperated string into a list of values.
 
-    Author: Jacob Francis
-    Technique: Comprehensions
+    Args:
+        value: The text being split.
+
+    Returns:
+        list[str]: The pieces with extra spaces removed and empty pieces
+        skipped
+
+    Side Effects:
+        None
     """
-    return [v.strip() for v in str(value).split(";") if v.strip()]
-
+    pieces = str(value).split(";")
+    
+    cleaned_values = []
+    
+    for piece in pieces:
+        piece = piece.strip()
+        
+        if piece != "":
+            cleaned_values.append(piece)
+    
+    return cleaned_values
+    
 
 def load_choices(filename):
-    """Load and check story CSV. Author: Jacob Francis."""
+    """Load the story CSV into a pandas data frame.
+
+    Args:
+        filename (str): Path to the CSV that holds the story data.
+
+    Returns:
+        pandas.DataFrame: One row per choice, with all columns.
+
+    Raises:
+        ValueError: If the CSV is missing any required column.
+
+    Side Effects:
+        Reads the file from disk. The file itself is never changed.
+    """
     df = pd.read_csv(filename, keep_default_na=False)
 
-    required = {
+    required = { 
         "scene", "time", "story", "choice", "description",
         "point_change", "next_scene", "choice_id",
         "required_history", "min_points", "ending"
     }
 
-    if required - set(df.columns):
+    if required - set(df.columns): # Safety check to ensure CSV file is of proper format
         raise ValueError("Missing required CSV columns")
 
     return df
 
 
 def get_scene_choices(df, scene):
-    """Retrieve choices for a scene.
+    """Get all the choices that belong to a specific scene.
 
-    Author: Jacob Francis
-    Technique: Pandas filtering
+    Args:
+        df (pandas.DataFrame): The story data.
+        scene (str): The name of the scene.
+
+    Returns:
+        dict: Maps each choice_id to it's row of data. 
+
+    Side Effects:
+        None
     """
-    return {
-        row["choice_id"]: row
-        for _, row in df[df["scene"] == scene].iterrows()
-    }
+    
+    scene_rows = df[df["scene"] == scene]
+    choices = {}
+    
+    for index, row in scene_rows.iterrows():
+        choice_id = row["choice_id"]
+        choices[choice_id] = row
+        
+    return choices
 
 
 def build_choices(rows):
-    """Build choice dictionaries. Author: Jacob Francis."""
+    """Split each choices row into its requirements and its effects.
+
+    Args:
+        rows (dict): Output of get_scene_choices.
+
+    Returns:
+        tuple[dict, dict]: Two dictionaries, both keyed by choice_id:
+            - choices: choice_id whcih contains (required_history, min_points)
+            - results: choice_id which contains (effect_type, amount)
+    Side Effects:
+        None
+    """
+    
     choices = {}
     results = {}
-
-    for key, row in rows.items():
-        choices[key] = (
-            split_values(row["required_history"]),
-            int(row["min_points"])
-        )
-        results[key] = [("points", int(row["point_change"]))]
-
+    
+    for choice_id, row in rows.items():
+        required_history = split_values(row["required_history"])
+        min_points = int(row["min_points"])
+        choices[choice_id] = (required_history, min_points)
+        point_change = int(row["point_change"])
+        effect = ("points", point_change)
+        results[choice_id] = [effect]
+        
     return choices, results
 
 
 def apply_choice(choice, choices, choices_results, points, history):
-    """Apply decision effects. Author: Jacob Francis."""
+    """
+    Checks that the choice is  available, adds it to the
+    history, and applies points
+
+    Args:
+        choice (str): The choice_id the player picked.
+        choices (dict): Requirements for each choice
+        choices_results (dict): Effects of each choice
+        points (int): The playerS points.
+        history (list[str]): Previous chosen choice_ids.
+
+    Returns:
+        tuple[list[str], int]: This is a tuple of (new_history, new_points) pair.
+
+    Raises:
+        ValueError: If the choice is not available to the player.
+
+    Side Effects:
+        None on the arguments passed in.
+        New history and points are applied for the player.
+        In prior versions of this function, minigames could be triggered inside 
+        of this function but minigames are now triggered in play()
+        written by other group members in methods such as get_minigames()
+        
+    """
     if choice not in available_choices(choices, points, history):
-        raise ValueError("Invalid choice")
+        raise ValueError("This is not a valid choice")
 
     new_history = history.copy()
     new_history.append(choice)
@@ -247,6 +324,7 @@ def apply_choice(choice, choices, choices_results, points, history):
 
     return new_history, points
 
+# Jacob Francis Section 1 End - CSV Reading and apply player choice
 
 # ==================================================
 # JOSHUA PARK - DECISION PATHS AND ENDINGS
@@ -604,40 +682,25 @@ def check_minigame(player):
     print(f"Remaining points: {player.points}")
 
 
-# ==================================================
-# INTRODUCTION AND DISPLAY
-# ==================================================
-
+# Jacob Francis Section 2 Beginning- Introduction and display
 def heading(title):
-    """Display a section heading. Author: Joshua Park."""
     print("\n" + "=" * 55)
     print(title.center(55))
     print("=" * 55)
 
 
 def introduction():
-    """Introduce the game. Author: Joshua Park."""
-    print(r"""
-  ___   __  __ _                 _       _
- / _ \ / _|/ _(_) ___ ___       | | ___ | |__
-| | | | |_| |_| |/ __/ _ \   _  | |/ _ \| '_ \
-| |_| |  _|  _| | (_|  __/  | |_| | (_) | |_) |
- \___/|_| |_| |_|\___\___|   \___/ \___/|_.__/
-""")
-
-    heading("EMPLOYEE 4053")
-
-    print("AUTOMATED MESSAGE:")
-    print("Welcome to your first day at your new office job.")
-
-    name = input("\nENTER YOUR NAME: ").strip()
-    player = Player(name or "4053")
-
-    print(f"\nWelcome, {player.name}!")
-
-    print("""
+    game_title = f"""
+          ___   __  __ _                 _       _     
+         / _ \ / _|/ _(_) ___ ___       | | ___ | |__  
+        | | | | |_| |_| |/ __/ _ \   _  | |/ _ \| '_ \ 
+        | |_| |  _|  _| | (_|  __/  | |_| | (_) | |_) |
+         \___/|_| |_| |_|\___\___|   \___/ \___/|_.__/ 
+        """
+        
+    game_explanation = """
 EMPLOYEE HANDBOOK
-----------------------------------------
+
 1. Survive your first day.
 2. You start with 15 survival points.
 3. Complete six employee evaluations.
@@ -645,19 +708,29 @@ EMPLOYEE HANDBOOK
 5. Zero points means termination.
 6. Your decisions determine your ending.
 7. Type h during evaluations for hints.
-----------------------------------------
-""")
 
-    input("Press ENTER to begin your shift...")
+"""
+    print(game_title)
+    heading("EMPLOYEE 4053")
+    print("AUTOMATED MESSAGE:")
+    print("Welcome to your first day at your new office job.")
+
+    name = input("\nENTER YOUR NAME: ")
+    player = Player(name or "4053")
+
+    print(f"\We kindly welcome you {player.name}!")
+    print(game_explanation)
+
+    input(f"Press ENTER to begin your shift {player.name}!")
     return player
 
+# Jacob Francis Section 2 End - Introduction and display
 
 # ==================================================
 # MAIN GAMEPLAY
 # ==================================================
 
 def play(df):
-    """Run the office adventure. Author: Jacob Francis."""
     player = introduction()
 
     while player.is_alive():

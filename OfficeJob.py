@@ -3,6 +3,12 @@ import random
 # Display available choices logic - Jose
 # CHANGED: choices you've already made no longer show up, and a choice can
 # optionally be blocked by past choices (3rd tuple item) to make branches.
+
+class Player():
+    def __init__(self, points = 0, history = []):
+        self.points = points
+        self.history = history
+
 def available_choices(choices, points, history=None):
     if history is None:
         history = []
@@ -199,7 +205,7 @@ endings = {
     "Quit on the spot": "ENDING: You quit and walk out with your head held high. Freedom! (Rebel Ending)",
 }
 
-# Game loop logic main method - Jacob
+# Game loop logic main method - Jacob & Chandler
 # CHANGED: the game now ends on death, on an ending choice, or when nothing is left.
 def __main__():
     game_title = r"""
@@ -216,15 +222,14 @@ def __main__():
     game_explanation = f"\nVOICE OVER THE INTERCOM:\n\nWelcome to your new office job {player_name}! You are going to be tasked with getting straight to work! \nGood luck {player_name}!"
     print(game_explanation)
 
-    current_points = 0
-    current_history = []
+    player1 = Player()
 
     while True:
 
-        valid_choices = available_choices(choices, current_points, current_history)
+        valid_choices = available_choices(choices, player1.points, player1.history)
 
         if not valid_choices:
-            print(f"\nNo more choices available! Game Over. Final points: {current_points}")
+            print(f"\nNo more choices available! Game Over. Final points: {player1.points}")
             break
 
         print(f"\nVOICE OVER THE INTERCOM:\n\nHmm.. what are you going to do {player_name}?\n\nCHOICES:")
@@ -237,7 +242,7 @@ def __main__():
 
         try:
             new_history, new_points = apply_choice(
-                player_choice, choices, choices_results, current_points, current_history
+                player_choice, choices, choices_results, player1.points, player1.history
             )
         except ValueError as e:
             print(f"\nInvalid choice ({e}). Please type the exact choice name.")
@@ -249,13 +254,13 @@ def __main__():
             print("\nYOU DIED. Employee 4053 has been... let go. GAME OVER.")
             break
 
-        current_history, current_points = new_history, new_points
+        player1.history, player1.points = new_history, new_points
         print(f"\nYou chose: {player_choice}")
-        print(f"Points: {current_points}")
+        print(f"Points: {player1.points}")
 
         if player_choice in endings:
             print(f"\n{endings[player_choice]}")
-            print(f"Final points: {current_points}")
+            print(f"Final points: {player1.points}")
             break
 
 if __name__ == "__main__":
