@@ -4,10 +4,22 @@ import random
 # CHANGED: choices you've already made no longer show up, and a choice can
 # optionally be blocked by past choices (3rd tuple item) to make branches.
 
-class Player():
-    def __init__(self, points = 0, history = []):
+class Player(): 
+    # Moved the the functionality of updating points and history to a class
+    # based system that creates an object of the Player
+    def __init__(self, points = 0, history = None):
         self.points = points
-        self.history = history
+        self.history = history if history is not None else []
+        
+    def update_points(self, adder):
+        self.points = self.points + adder
+        
+    def update_history(self, choice):
+        self.history.append(choice)
+    
+    def reset(self):
+        self.points = 0
+        self.history = []
 
 def available_choices(choices, points, history=None):
     if history is None:
@@ -43,41 +55,25 @@ def available_choices(choices, points, history=None):
     return available
 
 # Apply player choice logic - Jacob
-def apply_choice(choice, choices, choices_results, points, history):
-    """Apply a choice's effects and updates points and history.
+def apply_choice(player1, choice, choices, choices_results):
 
-    Args:
-        choice (str): the choice the player picked
-        choices (dict): choice name points to (required history list, min points)
-        choices_results (dict): choice name points to list of (effect type, adder)
-        points (int): player's current points
-        history (list): past choices
-
-    Returns:
-        tuple: (new_history, new_points), or ([], 0) if the player dies (total reset)
-
-    Raises:
-        ValueError: if points are negative or the choice is not available or DNE
-    """
-    if points < 0:
+    if player1.points < 0:
         raise ValueError("Points cannot be negative")
 
-    if choice not in choices or choice not in available_choices(choices, points, history):
+    if choice not in choices or choice not in available_choices(choices, player1.points, player1.history):
         raise ValueError("This is not a valid choice")
-
-    new_history = history.copy()
-    new_history.append(choice)
-    new_points = points
 
     for type, adder in choices_results[choice]:
         if type == "points":
-            new_points += adder
+            player1.update_points(adder)
         elif type == "minigame":
-            new_points += run_minigame(adder)
-        if new_points <= 0:
-            return [], 0
+            player1.update_points(run_minigame(adder))
+        if player1.points <= 0:
+            player1.reset()
+            return False
 
-    return (new_history, new_points)
+    player1.update_history(choice)
+    return (True)
 
 # Correct choice logic function - Josh
 def correct_choice(choice, history, correct_choice):
@@ -241,21 +237,18 @@ def __main__():
         player_choice = next((name for name in valid_choices if name.lower() == typed), typed)
 
         try:
-            new_history, new_points = apply_choice(
-                player_choice, choices, choices_results, player1.points, player1.history
-            )
+            alive = apply_choice(player1, player_choice, choices, choices_results)
         except ValueError as e:
             print(f"\nInvalid choice ({e}). Please type the exact choice name.")
             continue
 
+        print(f"\nYou chose: {player_choice}")
+
         # apply_choice returns ([], 0) when the player dies
-        if not new_history:
-            print(f"\nYou chose: {player_choice}")
+        if not alive:
             print("\nYOU DIED. Employee 4053 has been... let go. GAME OVER.")
             break
 
-        player1.history, player1.points = new_history, new_points
-        print(f"\nYou chose: {player_choice}")
         print(f"Points: {player1.points}")
 
         if player_choice in endings:
