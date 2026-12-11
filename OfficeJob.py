@@ -135,7 +135,7 @@ def run_minigame(minigame, lives=3, max_number=5):
     print(f"\nYou died after surviving {rounds_survived} rounds.")
     return rounds_survived
 
-# Rock paper scissors minigame
+# Rock paper scissors minigame - Chandler
 def run_rps_minigame(rounds_to_win=2):
     """
     Best-of-3 rock paper scissors against the manager (first to 2 wins).
