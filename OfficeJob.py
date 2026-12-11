@@ -67,7 +67,10 @@ def apply_choice(player1, choice, choices, choices_results):
         if type == "points":
             player1.update_points(adder)
         elif type == "minigame":
-            player1.update_points(run_minigame(adder))
+            if adder == "rps":
+                player1.update_points(run_rps_minigame())
+            else:
+                player1.update_points(run_minigame(adder))
         if player1.points <= 0:
             player1.reset()
             return False
@@ -132,6 +135,48 @@ def run_minigame(minigame, lives=3, max_number=5):
     print(f"\nYou died after surviving {rounds_survived} rounds.")
     return rounds_survived
 
+# Rock paper scissors minigame
+def run_rps_minigame(rounds_to_win=2):
+    """
+    Best-of-3 rock paper scissors against the manager (first to 2 wins).
+    Ties replay the round, and invalid input doesn't cost anything.
+
+    Returns:
+        30 points if the player wins the match, otherwise 0
+    """
+    beats = {"rock": "scissors", "paper": "rock", "scissors": "paper"}
+    player_wins = 0
+    manager_wins = 0
+
+    print("\nMANAGER: Beat me at rock paper scissors and the job is yours.")
+
+    while player_wins < rounds_to_win and manager_wins < rounds_to_win:
+        print(f"\nScore - You: {player_wins} | Manager: {manager_wins}")
+        player = input("Rock, paper, or scissors? ").strip().lower()
+
+        if player not in beats:
+            print("MANAGER: That's not a move. Try again.")
+            continue
+
+        manager = random.choice(list(beats))
+        print(f"MANAGER plays {manager}.")
+
+        if player == manager:
+            print("Tie! Go again.")
+        elif beats[player] == manager:
+            print("You win the round!")
+            player_wins += 1
+        else:
+            print("The manager wins the round.")
+            manager_wins += 1
+
+    if player_wins > manager_wins:
+        print("\nMANAGER: Hmph. Well played.")
+        return 30
+
+    print("\nMANAGER: Better luck next time, kid.")
+    return 0
+
 # ---------------------------------------------------------------------------
 # STORY DATA
 # choices:  name -> (required_history, min_points)  or  (..., blocked_by)
@@ -168,7 +213,7 @@ choices = {
     "Walk out the back door": (["Walk into the cubicle room"], 0, ["Pick up key"]),
     "Pick up key": (["Walk into the cubicle room"], 0),
     "Open the manager's office": (["Pick up key"], 15),
-    "Accept the promotion": (["Open the manager's office"], 0),
+    "Accept the promotion": (["Open the manager's office"], 40),
     "Quit on the spot": (["Open the manager's office"], 0),
 }
 
@@ -188,7 +233,7 @@ choices_results = {
     "Chat with the friendly coworker": [("points", 5)],
     "Walk out the back door": [("points", 5)],
     "Pick up key": [("points", 5)],
-    "Open the manager's office": [("points", 10)],
+    "Open the manager's office": [("minigame", "rps")],
     "Accept the promotion": [("points", 50)],
     "Quit on the spot": [("points", 25)],
 }
