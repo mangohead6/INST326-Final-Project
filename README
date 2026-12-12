@@ -28,7 +28,8 @@ Keep going until the game ends.
 | apply_choice() | Jacob Francis | sequence unpacking |
 | correct_choice() | Joshua Park | F-strings containing expressions|
 | main | Jacob Francis | comprehensions or generator expressions |
-
+| run_minigame() | Chandler Cloman | Optional parameters and keyword arguments |
+| run_rps_minigame() | Chandler Cloman | Key function (max() with key=) |
 ## Annotated Bibliography:
 Claude
 claude.ai
