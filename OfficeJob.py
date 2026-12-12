@@ -165,6 +165,31 @@ def validate_story(choices, choices_results, endings):
 
 # Apply player choice logic - Jacob
 def apply_choice(player1, choice, choices, choices_results):
+    """
+    Apply the players choice by determining the actual effect of the choice, 
+    then add choice to history. If the player points hit 0 or below they
+    reset.
+
+    Args:
+        player1 (Player): The player making the choice
+        choice (str): The name of the choice they picked
+        choices (dict): All story choices and requirements
+        choices_results (dict): The effects of all choices
+
+    Returns:
+        bool: True or false based on if player survives or dies
+
+    Raises:
+        ValueError: If the player points are negative or the choice
+        is not valid
+        
+    Side effects:
+        Changes player points and effects are applied. choice is added to players 
+        history. If they die player is reset. Minigame effects are determined also.
+        
+    Primary author: Jacob Francis
+    Techniques claimed: Sequence unpacking
+    """
 
     if player1.points < 0:
         raise ValueError("Points cannot be negative")
@@ -374,9 +399,21 @@ endings = {
     "Quit on the spot": "ENDING: You quit and walk out with your head held high. Freedom! (Rebel Ending)",
 }
 
-# Game loop logic main method - Jacob & Chandler
+# Game loop logic main method - Jacob
 # CHANGED: the game now ends on death, on an ending choice, or when nothing is left.
 def __main__():
+    """
+    Main game logic loop that shows the intro, asks for the player name, 
+    loops through choices until the player dies, and then reaches an ending.
+
+    Side effects:
+        Prints the title, story text, choices, points.  Creates a player class 
+        instance and updates it through apply_choice as the game goes. All 
+        methods essentially show up in the main method.
+        
+    Primary author: Jacob Francis
+    Techniques claimed: Sequence unpacking 
+    """
     errors = validate_story(choices, choices_results, endings)
 
     if errors:

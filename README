@@ -1,5 +1,38 @@
+## Office Job
+A text based choose your own adventure game set on your first day at a strange new office job. You are 'Employee 4053' tasked with simply exploring the office space. Every choice made by the player costs points (Karma system) that opens or closes off other choices later on. Play minigames, and reach different endings
+
+## Files
+OfficeJob.py
+
+The entire game resides here. The player class, choice and story logic with minigames and main game loop.
+
+README.md
+
+Explanation file of the game.
+
+## How to run
+From the terminal in the project folder run 'python OfficeJob.py'
+
+## How to play
+Read the intercom message and type your name when prompted.
+Each turn the game lists your currently available choices under "CHOICES:"
+Type the name of one choice and press enter. Capitalization doesn't matter, but spelling must match exactly.
+Your choice adds or subtracts points shown after each move.
+Keep going until the game ends.
+
 ## Individual Contributions – Jose Ramirez
 | Function | Primary Author | Technique Claimed |
-
+|---|---|---|
 | available_choices() | Jose Ramirez | Conditional expressions |
 | validate_story() | Jose Ramirez | Set operations (difference) |
+| apply_choice() | Jacob Francis | sequence unpacking |
+| main | Jacob Francis | comprehensions or generator expressions |
+
+## Annotated Bibliography:
+Claude
+claude.ai
+Used this site to create the ASCII art for the title of the game only. Permission to use it for this purpose was granted via email with professor Bills, who said it was allowed as long as it was cited.
+
+Wikipedia
+https://en.wikipedia.org/wiki/The_Stanley_Parable
+This website about 'The Stanley Parable' was used for a lot of inspiration regarding our story line. Inspiration of the office exploration and wacky choices game style was driven from this game.
