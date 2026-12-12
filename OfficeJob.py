@@ -1,8 +1,6 @@
 import random
 
 # Display available choices logic - Jose
-# CHANGED: choices you've already made no longer show up, and a choice can
-# optionally be blocked by past choices (3rd tuple item) to make branches.
     
 class Player():
     """
@@ -204,7 +202,7 @@ def apply_choice(player1, choice, choices, choices_results):
             if adder == "rps":
                 player1.update_points(run_rps_minigame())
             else:
-                player1.update_points(run_minigame(adder))
+                player1.update_points(run_minigame(adder, lives=4, max_number=4))
         if player1.points <= 0:
             player1.reset()
             return False
@@ -248,22 +246,26 @@ def correct_choice(choice, history, correct_choice):
 # Minigame logic function - Chandler
 def run_minigame(minigame, lives=3, max_number=5):
     """
-    Runs a mingame where the player guess a number from 1 to 5. If the user
-    inputs the wrong number the lose a life. Then get to guess again as the
-    number will chance every round. If they lose all their lives the minigame
-    ends.
-
+    Runs a minigame where the player guesses a number from 1 to max_number.
+    If the player guesses wrong or enters something that isn't a number, they
+    lose a life. The secret number changes every round. The minigame ends when
+    the player runs out of lives.
 
     Args:
-        lives (int): number of lives the user has to play the minigame
-        max_number(int): number ceiling or the random number
+        minigame (str): name of the minigame (currently unused)
+        lives (int, optional): number of lives the player starts with.
+            Defaults to 3.
+        max_number (int, optional): highest number the secret number can be.
+            Defaults to 5.
 
     Returns:
-        Number of rounds the user guessed the right nubmer in the var
-        rounds_survived
+        int: number of rounds the player guessed correctly (rounds_survived)
 
     Raises:
-        ValueError: if lives is less than 0
+        ValueError: if lives is 0 or less
+
+    Primary author: Chandler
+    Techniques claimed: Optional parameters and keyword arguments
     """
     if lives <= 0:
         raise ValueError("lives must be positive")
@@ -291,16 +293,33 @@ def run_minigame(minigame, lives=3, max_number=5):
 # Rock paper scissors minigame - Chandler
 def run_rps_minigame(rounds_to_win=2):
     """
-    Best-of-3 rock paper scissors against the manager (first to 2 wins).
-    Ties replay the round, and invalid input doesn't cost anything.
+    Plays rock paper scissors against the manager. The first side to win
+    rounds_to_win rounds wins the match (a best-of-3 by default). Ties replay
+    the round, and invalid input doesn't cost the player anything.
+
+    After the first round, the manager plays whatever beats the player's
+    most-used move so far, so repeating the same move is a losing strategy.
+    The manager's first move is random.
+
+    Args:
+        rounds_to_win (int, optional): number of round wins needed to win
+            the match. Defaults to 2.
 
     Returns:
-        30 points if the player wins the match, otherwise 0
+        int: 30 points if the player wins the match, otherwise 0
+
+    Side effects:
+        Prints the score and each round's result, and reads the player's
+        moves from input().
+
+    Primary author: Chandler
+    Techniques claimed: Key function (max with key=)
     """
     beats = {"rock": "scissors", "paper": "rock", "scissors": "paper"}
     player_wins = 0
     manager_wins = 0
-
+    player_moves = []
+    counters = {"rock": "paper", "paper": "scissors", "scissors": "rock"}
     print("\nMANAGER: Beat me at rock paper scissors and the job is yours.")
 
     while player_wins < rounds_to_win and manager_wins < rounds_to_win:
@@ -311,7 +330,12 @@ def run_rps_minigame(rounds_to_win=2):
             print("MANAGER: That's not a move. Try again.")
             continue
 
-        manager = random.choice(list(beats))
+        if player_moves:
+            favorite = max(beats, key=player_moves.count)
+            manager = counters[favorite]
+        else:
+            manager = random.choice(list(beats))
+        player_moves.append(player)
         print(f"MANAGER plays {manager}.")
 
         if player == manager:
@@ -356,7 +380,7 @@ choices = {
     # Break room branch
     "Drink the mystery coffee": (["Go into the break room"], 0),
     "Press the big red button": (["Go into the break room"], 0),
-    "Crawl into the hole": (["Go into the break room"], 0),
+    "Crawl into the hole": (["Go into the break room"], 0, ["Open the manager's office"]),
     "Follow the tunnel to the basement": (["Crawl into the hole"], 0),
     "Take the beast's treasure": (["Follow the tunnel to the basement"], 50),
     "Free the beast": (["Follow the tunnel to the basement"], 0),
@@ -365,7 +389,7 @@ choices = {
     "Chat with the friendly coworker": (["Walk into the cubicle room"], 0),
     "Walk out the back door": (["Walk into the cubicle room"], 0, ["Pick up key"]),
     "Pick up key": (["Walk into the cubicle room"], 0),
-    "Open the manager's office": (["Pick up key"], 15),
+    "Open the manager's office": (["Pick up key"], 15, ["Crawl into the hole"]),
     "Accept the promotion": (["Open the manager's office"], 40),
     "Quit on the spot": (["Open the manager's office"], 0),
 }
@@ -400,7 +424,6 @@ endings = {
 }
 
 # Game loop logic main method - Jacob
-# CHANGED: the game now ends on death, on an ending choice, or when nothing is left.
 def __main__():
     """
     Main game logic loop that shows the intro, asks for the player name, 
