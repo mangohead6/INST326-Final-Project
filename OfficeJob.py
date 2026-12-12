@@ -189,6 +189,25 @@ def apply_choice(player1, choice, choices, choices_results):
 
 # Correct choice logic function - Josh
 def correct_choice(choice, history, correct_choice):
+    """
+    Checks whether the player's choice is correct based on the next step of its current 
+    path so far. Everything from the player's choices would have to match for the new choice
+    to be taken into account. 
+
+    Args: 
+        choice (str): the current choice the player is about to make
+        history (list): the choices the player has made in the past 
+        correct_choice (list): the list of correct choices in order 
+
+    Returns: 
+        bool: True if the history and the current choice match with the list of correct choices.
+        Otherwise, returns false if the player has a mismatch in their past story choices or if the 
+        player finish the story. 
+
+    Raises: 
+        ValueError: if correct_choice doesnt exist 
+    """
+    
     if not correct_choice:
         raise ValueError("correct_path cannot be empty")
 
