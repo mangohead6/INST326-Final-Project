@@ -3,25 +3,71 @@ import random
 # Display available choices logic - Jose
 # CHANGED: choices you've already made no longer show up, and a choice can
 # optionally be blocked by past choices (3rd tuple item) to make branches.
-
-class Player(): 
+    
+class Player():
+    """
+    Manages the player's points and choice history throughout the game.
+    """ 
     # Moved the the functionality of updating points and history to a class
     # based system that creates an object of the Player
     def __init__(self, points = 0, history = None):
+        """
+        Initialize the player's points and choice history.
+
+        Primary author: Jose Ramirez
+        Techniques claimed: None
+        """
         self.points = points
         self.history = history if history is not None else []
         
     def update_points(self, adder):
+        """
+        Increase or decrease the player's current points.
+
+        Primary author: Jose Ramirez
+        Techniques claimed: None
+        """
         self.points = self.points + adder
         
     def update_history(self, choice):
+        """
+        Add the player's selected choice to their history.
+
+        Primary author: Jose Ramirez
+        Techniques claimed: None
+        """
         self.history.append(choice)
     
     def reset(self):
+        """
+        Reset the player's points and clear their choice history.
+
+        Primary author: Jose Ramirez
+        Techniques claimed: None
+        """
         self.points = 0
         self.history = []
-
+        
+# Display available choices logic - Jose Ramirez
 def available_choices(choices, points, history=None):
+    """
+    Determine which choices are available to the player based on
+    their points, previous choices, and choice restrictions.
+
+    Args:
+        choices (dict): All choices and their requirements.
+        points (int): The player's current points.
+        history (list, optional): The player's previous choices.
+
+    Returns:
+        dict: Choices that the player is currently allowed to make.
+
+    Raises:
+        ValueError: If the player's points are negative.
+
+    Primary author: Jose Ramirez
+    Techniques claimed: Conditional expressions
+    """
     if history is None:
         history = []
     if points < 0:
@@ -53,6 +99,69 @@ def available_choices(choices, points, history=None):
                 available[choice] = choices[choice]
 
     return available
+
+def validate_story(choices, choices_results, endings):
+    """
+    Validate story choices, requirements, results, and endings.
+
+    Args:
+        choices (dict): All story choices and requirements.
+        choices_results (dict): Results of each choice.
+        endings (dict): Choices that end the game.
+
+    Returns:
+        list: Errors found in the story data.
+
+    Primary author: Jose Ramirez
+    Techniques claimed: Set operations (difference)
+    """
+    errors = []
+
+    # Check for missing results
+    missing_results = set(choices) - set(choices_results)
+
+    for choice in missing_results:
+        errors.append(f"Missing result for: {choice}")
+
+    # Check choice requirements
+    for choice in choices:
+        required_history = choices[choice][0]
+        min_points = choices[choice][1]
+
+        if min_points < 0:
+            errors.append(f"Invalid minimum points for: {choice}")
+
+        for required_choice in required_history:
+            if required_choice not in choices:
+                errors.append(f"Missing required choice: {required_choice}")
+
+            if required_choice == choice:
+                errors.append(f"{choice} cannot require itself")
+
+        # Check blocked choices
+        if len(choices[choice]) > 2:
+            blocked_by = choices[choice][2]
+
+            for blocked_choice in blocked_by:
+                if blocked_choice not in choices:
+                    errors.append(f"Invalid blocked choice: {blocked_choice}")
+
+                if blocked_choice in required_history:
+                    errors.append(f"{choice} requires and blocks {blocked_choice}")
+
+    # Check for results without matching choices
+    invalid_results = set(choices_results) - set(choices)
+
+    for choice in invalid_results:
+        errors.append(f"Result has no matching choice: {choice}")
+
+    # Check for invalid endings
+    invalid_endings = set(endings) - set(choices)
+
+    for ending in invalid_endings:
+        errors.append(f"Invalid ending: {ending}")
+
+    return errors
 
 # Apply player choice logic - Jacob
 def apply_choice(player1, choice, choices, choices_results):
@@ -249,6 +358,18 @@ endings = {
 # Game loop logic main method - Jacob & Chandler
 # CHANGED: the game now ends on death, on an ending choice, or when nothing is left.
 def __main__():
+    errors = validate_story(choices, choices_results, endings)
+
+    if errors:
+        print("Story validation failed:")
+
+        for error in errors:
+            print(f"- {error}")
+
+        return
+
+    print("Story validation successful.")
+    
     game_title = r"""
       ___   __  __ _                 _       _     
      / _ \ / _|/ _(_) ___ ___       | | ___ | |__  
@@ -300,6 +421,7 @@ def __main__():
             print(f"\n{endings[player_choice]}")
             print(f"Final points: {player1.points}")
             break
+
 
 if __name__ == "__main__":
     __main__()
